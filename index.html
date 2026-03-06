@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning — Triggers</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f3f0;
+    --surface: #ffffff;
+    --surface2: #f9f8f6;
+    --border: #e2dfd8;
+    --border-focus: #c4b89a;
+    --text: #1a1816;
+    --text-secondary: #6b6660;
+    --text-muted: #a09a93;
+    --accent: #e8440a;
+    --accent-hover: #d03a07;
+    --accent-soft: #fdf0eb;
+    --green: #1a7a4a;
+    --green-soft: #e8f5ee;
+    --blue: #1a4f8a;
+    --blue-soft: #e8f0f9;
+    --yellow: #7a5a0a;
+    --yellow-soft: #fdf5e0;
+    --red: #8a1a1a;
+    --red-soft: #fde8e8;
+    --purple: #5a1a8a;
+    --purple-soft: #f2e8fd;
+    --radius: 8px;
+    --radius-sm: 5px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    height: 52px;
+    gap: 32px;
+  }
+  .nav-brand { font-weight: 600; font-size: 15px; }
+  .nav-links { display: flex; gap: 4px; flex: 1; }
+  .nav-link {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none; background: none;
+  }
+  .nav-link:hover { background: var(--bg); color: var(--text); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .badge-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .badge { background: white; color: var(--accent); border-radius: 99px; padding: 1px 6px; font-size: 11px; font-weight: 600; }
+  .icon-btn { background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 6px; border-radius: var(--radius-sm); }
+  .icon-btn:hover { background: var(--bg); }
+  .btn-primary {
+    background: var(--accent); color: white;
+    border: none; border-radius: var(--radius-sm);
+    padding: 7px 16px; font-family: inherit; font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  /* MAIN */
+  .main { padding: 40px 48px; max-width: 1100px; margin: 0 auto; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .page-title { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+
+  /* ── FILTER PANEL ── */
+  .filter-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .filter-panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .filter-panel-title {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .filter-panel-actions { display: flex; align-items: center; gap: 8px; }
+  .filter-clear-btn {
+    background: none; border: none; font-family: inherit; font-size: 12.5px;
+    color: var(--text-muted); cursor: pointer; padding: 2px 4px;
+    border-radius: var(--radius-sm); transition: all 0.15s;
+  }
+  .filter-clear-btn:hover { color: var(--accent); background: var(--accent-soft); }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .filter-field { display: flex; flex-direction: column; gap: 5px; }
+  .filter-label {
+    font-size: 11.5px; font-weight: 500; color: var(--text-secondary);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .filter-label svg { color: var(--text-muted); }
+
+  .filter-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* date range input */
+  .date-range-group {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .date-range-group input[type="date"] {
+    flex: 1; min-width: 0;
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+  .date-sep {
+    font-size: 11px; color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* active filter chips */
+  .active-filters {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .filter-chip {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--accent-soft); border: 1px solid #f0c0aa;
+    border-radius: 99px; padding: 3px 10px 3px 10px;
+    font-size: 12px; color: var(--accent); font-weight: 500;
+  }
+  .filter-chip-remove {
+    background: none; border: none; cursor: pointer;
+    color: var(--accent); font-size: 14px; line-height: 1;
+    padding: 0 0 0 2px; opacity: 0.7; transition: opacity 0.15s;
+  }
+  .filter-chip-remove:hover { opacity: 1; }
+  .filter-chip.chip-blue {
+    background: var(--blue-soft); border-color: #b0c8e8; color: var(--blue);
+  }
+  .filter-chip.chip-blue .filter-chip-remove { color: var(--blue); }
+  .filter-chip.chip-purple {
+    background: var(--purple-soft); border-color: #c8a8e8; color: var(--purple);
+  }
+  .filter-chip.chip-purple .filter-chip-remove { color: var(--purple); }
+  .filter-chip.chip-yellow {
+    background: var(--yellow-soft); border-color: #d8c070; color: var(--yellow);
+  }
+  .filter-chip.chip-yellow .filter-chip-remove { color: var(--yellow); }
+
+  /* ── TOOLBAR (below filter panel) ── */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .filter-row { display: flex; gap: 8px; }
+
+  select, input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select {
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6660' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+  select:focus, input:focus { border-color: var(--border-focus); }
+
+  .btn-new {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 14px;
+    font-family: inherit; font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; color: var(--text);
+  }
+  .btn-new:hover { border-color: var(--border-focus); background: var(--surface2); }
+
+  /* TRIGGER CARD */
+  .trigger-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+  }
+  .trigger-card:hover { box-shadow: var(--shadow); }
+
+  .trigger-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .trigger-card-header-left { display: flex; align-items: center; gap: 10px; }
+  .trigger-card-header h3 { font-size: 14px; font-weight: 500; }
+  .trigger-card-header-right { display: flex; align-items: center; gap: 10px; }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .status-pill.active { background: var(--green-soft); color: var(--green); }
+  .status-pill.inactive { background: var(--border); color: var(--text-secondary); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .chevron { transition: transform 0.2s; color: var(--text-muted); }
+  .chevron.open { transform: rotate(180deg); }
+
+  .trigger-body { padding: 20px 18px 18px; }
+
+  /* CONDITION BLOCKS */
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;
+  }
+
+  .condition-group { margin-bottom: 16px; }
+
+  .condition-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .condition-row:hover { border-color: var(--border-focus); }
+
+  .condition-type-tag {
+    display: flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 99px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag-event { background: var(--blue-soft); color: var(--blue); }
+  .tag-score { background: var(--green-soft); color: var(--green); }
+  .tag-score-fail { background: var(--red-soft); color: var(--red); }
+  .tag-attribute { background: var(--purple-soft); color: var(--purple); }
+  .tag-content { background: var(--yellow-soft); color: var(--yellow); }
+
+  .condition-label { color: var(--text-secondary); font-size: 13.5px; white-space: nowrap; }
+
+  .condition-row select, .condition-row input {
+    background: var(--surface);
+    font-size: 13px;
+    padding: 4px 8px;
+    height: 30px;
+  }
+  .condition-row select { height: 30px; }
+
+  .input-inline {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-size: 13px;
+    width: 80px;
+    background: var(--surface);
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    outline: none;
+    height: 30px;
+  }
+  .input-inline:focus { border-color: var(--border-focus); }
+  .input-wide { width: 160px; }
+  .input-medium { width: 110px; }
+
+  .remove-btn {
+    background: none; border: none; color: var(--text-muted);
+    cursor: pointer; padding: 2px; border-radius: var(--radius-sm);
+    transition: all 0.15s; margin-left: auto; flex-shrink: 0;
+    font-size: 16px; line-height: 1;
+  }
+  .remove-btn:hover { color: var(--red); background: var(--red-soft); }
+
+  /* LOGIC CONNECTOR */
+  .logic-connector {
+    display: flex; align-items: center; gap: 8px; margin: 4px 0;
+    padding-left: 6px;
+  }
+  .logic-line { flex: 1; height: 1px; background: var(--border); }
+  .logic-toggle {
+    display: flex; border: 1.5px solid var(--border); border-radius: 99px;
+    overflow: hidden; background: var(--surface);
+  }
+  .logic-btn {
+    background: none; border: none; padding: 3px 12px;
+    font-family: inherit; font-size: 11px; font-weight: 600;
+    cursor: pointer; color: var(--text-secondary); letter-spacing: 0.04em;
+    transition: all 0.15s;
+  }
+  .logic-btn.active { background: var(--accent); color: white; }
+  .logic-btn:not(.active):hover { background: var(--bg); }
+
+  /* ADD CONDITION */
+  .add-condition-row {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .add-condition-btn {
+    display: flex; align-items: center; gap: 5px;
+    border: 1.5px dashed var(--border); background: none;
+    border-radius: var(--radius-sm); padding: 5px 11px;
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; color: var(--text-secondary); transition: all 0.15s;
+  }
+  .add-condition-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* THEN BLOCK */
+  .then-block {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .then-label { font-weight: 600; font-size: 13px; color: var(--text); }
+
+  /* RESTART OPTION */
+  .restart-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--yellow-soft);
+    border: 1.5px solid #e5d08a;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .restart-row label { color: var(--yellow); font-weight: 500; font-size: 12px; }
+
+  /* FOOTER */
+  .trigger-footer {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .btn-cancel {
+    background: none; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 14px;
+    font-family: inherit; font-size: 13.5px; cursor: pointer;
+    color: var(--text-secondary); transition: all 0.15s;
+  }
+  .btn-cancel:hover { border-color: var(--text-secondary); color: var(--text); }
+  .btn-create {
+    background: var(--accent); color: white; border: none;
+    border-radius: var(--radius-sm); padding: 6px 16px;
+    font-family: inherit; font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-create:hover { background: var(--accent-hover); }
+  .btn-create:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+
+  /* EXISTING TRIGGERS */
+  .existing-trigger {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  .existing-trigger:hover { box-shadow: var(--shadow); }
+  .existing-trigger-content { flex: 1; }
+  .existing-trigger-title { font-weight: 500; font-size: 14px; margin-bottom: 3px; }
+  .existing-trigger-meta { font-size: 12.5px; color: var(--text-secondary); }
+  .trigger-type-dots { display: flex; gap: 4px; }
+  .type-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .divider-or {
+    display: flex; align-items: center; gap: 12px; margin: 16px 0 12px;
+  }
+  .divider-or-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-or-text {
+    font-size: 11px; font-weight: 600; color: var(--text-muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  /* results count */
+  .results-meta {
+    font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
+  }
+  .results-meta strong { color: var(--text-secondary); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <span class="nav-brand">Learning</span>
+  <div class="nav-links">
+    <button class="nav-link">Content</button>
+    <button class="nav-link">Events</button>
+    <button class="nav-link">People</button>
+    <button class="nav-link">Gradebook</button>
+    <button class="nav-link">Explore</button>
+  </div>
+  <div class="nav-actions">
+    <button class="badge-btn"><span class="badge">10</span> Items to Grade</button>
+    <button class="icon-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+    </button>
+    <button class="btn-primary">Assign</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="page-header">
+    <h1 class="page-title">Triggers</h1>
+  </div>
+
+  <!-- ── FILTER PANEL ── -->
+  <div class="filter-panel">
+    <div class="filter-panel-header">
+      <span class="filter-panel-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filter Triggers
+      </span>
+      <div class="filter-panel-actions">
+        <button class="filter-clear-btn" id="clearFiltersBtn">Clear all</button>
+      </div>
+    </div>
+
+    <div class="filter-grid">
+
+      <!-- Group -->
+      <div class="filter-field">
+        <label class="filter-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Group
+        </label>
+        <select id="filterGroup" style="width:100%">
+          <option value="">All Groups</option>
+          <option>Sales Team</option>
+          <option>Engineering</option>
+          <option>Marketing</option>
+          <option>Operations</option>
+        </select>
+      </div>
+
+      <!-- Status -->
+      <div class="filter-field">
+        <label class="filter-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Status
+        </label>
+        <select id="filterStatus" style="width:100%">
+          <option value="">All Statuses</option>
+          <option>Active</option>
+          <option>Inactive</option>
+        </select>
+      </div>
+
+      <!-- Learning Content -->
+      <div class="filter-field">
+        <label class="filter-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Learning Content
+        </label>
+        <select id="filterContent" style="width:100%">
+          <option value="">Any Content</option>
+          <option>Onboarding 101</option>
+          <option>Safety Assessment v2</option>
+          <option>Advanced Safety Certification</option>
+          <option>Technical Onboarding</option>
+          <option>Leadership Development Path</option>
+          <option>Compliance Exam</option>
+        </select>
+      </div>
+
+      <!-- ILT / Event -->
+      <div class="filter-field">
+        <label class="filter-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Instructor-Led Event
+        </label>
+        <select id="filterEvent" style="width:100%">
+          <option value="">Any Event</option>
+          <option>Q1 Safety Training (ILT)</option>
+          <option>New Hire Orientation</option>
+          <option>Management Workshop</option>
+          <option>Technical Skills Bootcamp</option>
+        </select>
+      </div>
+
+      <!-- Apply button -->
+      <div class="filter-field" style="justify-content:flex-end">
+        <button class="btn-primary" id="applyFiltersBtn" style="height:34px; white-space:nowrap;">
+          Apply Filters
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Date range row -->
+    <div class="filter-row-2">
+
+      <!-- Date range -->
+      <div class="filter-field" style="grid-column: span 2">
+        <label class="filter-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Date Range (trigger created)
+        </label>
+        <div class="date-range-group">
+          <input type="date" id="filterDateFrom" style="width:100%; font-size:12.5px">
+          <span class="date-sep">→</span>
+          <input type="date" id="filterDateTo" style="width:100%; font-size:12.5px">
+        </div>
+      </div>
+
+      <!-- Trigger type -->
+      <div class="filter-field">
+        <label class="filter-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Trigger Type
+        </label>
+        <select id="filterType" style="width:100%">
+          <option value="">Any Type</option>
+          <option>Content Completion</option>
+          <option>Score Threshold</option>
+          <option>Event Attendance</option>
+          <option>User Attribute</option>
+        </select>
+      </div>
+
+      <!-- Action type -->
+      <div class="filter-field">
+        <label class="filter-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Action
+        </label>
+        <select id="filterAction" style="width:100%">
+          <option value="">Any Action</option>
+          <option>Assign Content</option>
+          <option>Notify Manager</option>
+          <option>Notify User</option>
+          <option>Notify Admin</option>
+        </select>
+      </div>
+
+      <!-- spacer to align with Apply button above -->
+      <div></div>
+
+    </div>
+
+    <!-- Active filter chips (shown when filters are applied) -->
+    <div class="active-filters" id="activeFilters" style="display:none"></div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <p class="results-meta" id="resultsMeta">Showing <strong>2 triggers</strong></p>
+    <button class="btn-new" id="newTriggerBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Trigger
+    </button>
+  </div>
+
+  <!-- EXISTING TRIGGERS -->
+  <div class="existing-trigger">
+    <div class="trigger-type-dots">
+      <div class="type-dot" style="background:#1a4f8a" title="Content completion"></div>
+    </div>
+    <div class="existing-trigger-content">
+      <div class="existing-trigger-title">After completing Onboarding 101 → assign Onboarding Quiz</div>
+      <div class="existing-trigger-meta">1 condition · Content completion · Due in 3 days</div>
+    </div>
+    <span class="status-pill active"><span class="status-dot"></span>Active</span>
+  </div>
+
+  <div class="existing-trigger">
+    <div class="trigger-type-dots">
+      <div class="type-dot" style="background:#1a7a4a" title="Score above threshold"></div>
+      <div class="type-dot" style="background:#5a1a8a" title="User attribute"></div>
+    </div>
+    <div class="existing-trigger-content">
+      <div class="existing-trigger-title">Score ≥ 80% on Safety Exam AND role = "Manager" → assign Leadership Path</div>
+      <div class="existing-trigger-meta">2 conditions · Score + Attribute · Due in 7 days</div>
+    </div>
+    <span class="status-pill inactive"><span class="status-dot"></span>Inactive</span>
+  </div>
+
+  <!-- NEW TRIGGER CARD -->
+  <div id="newTriggerSection" style="display:none; margin-top:28px; margin-bottom:8px;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+      <span style="font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-muted)">New Trigger</span>
+      <div style="flex:1; height:1px; background:var(--border)"></div>
+    </div>
+
+    <div class="trigger-card">
+      <div class="trigger-card-header">
+        <div class="trigger-card-header-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <h3>Untitled Trigger</h3>
+        </div>
+        <div class="trigger-card-header-right">
+          <select style="font-size:12.5px; height:28px; padding:3px 26px 3px 8px;">
+            <option>Active</option>
+            <option>Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="trigger-body">
+        <div class="condition-group">
+          <div class="section-label">When (conditions)</div>
+
+          <div class="condition-row">
+            <span class="condition-type-tag tag-event">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Event
+            </span>
+            <span class="condition-label">User</span>
+            <select style="width:140px">
+              <option>attends</option>
+              <option>does not attend</option>
+              <option>registers for</option>
+            </select>
+            <select style="width:190px">
+              <option>Q1 Safety Training (ILT)</option>
+              <option>New Hire Orientation</option>
+              <option>Management Workshop</option>
+            </select>
+            <button class="remove-btn" title="Remove condition">×</button>
+          </div>
+
+          <div class="logic-connector">
+            <div class="logic-line"></div>
+            <div class="logic-toggle">
+              <button class="logic-btn active">AND</button>
+              <button class="logic-btn">OR</button>
+            </div>
+            <div class="logic-line"></div>
+          </div>
+
+          <div class="condition-row">
+            <span class="condition-type-tag tag-score">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              Score
+            </span>
+            <span class="condition-label">Score on</span>
+            <select style="width:190px">
+              <option>Safety Assessment v2</option>
+              <option>Technical Skills Quiz</option>
+              <option>Compliance Exam</option>
+            </select>
+            <select style="width:100px">
+              <option>is above</option>
+              <option>is below</option>
+              <option>equals</option>
+              <option>is between</option>
+            </select>
+            <input class="input-inline" type="number" value="80" min="0" max="100">
+            <span class="condition-label">%</span>
+            <button class="remove-btn" title="Remove condition">×</button>
+          </div>
+
+          <div class="logic-connector">
+            <div class="logic-line"></div>
+            <div class="logic-toggle">
+              <button class="logic-btn">AND</button>
+              <button class="logic-btn active">OR</button>
+            </div>
+            <div class="logic-line"></div>
+          </div>
+
+          <div class="condition-row">
+            <span class="condition-type-tag tag-attribute">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Attribute
+            </span>
+            <span class="condition-label">User</span>
+            <select style="width:130px">
+              <option>Department</option>
+              <option>Job Title</option>
+              <option>Location</option>
+              <option>Hire Date</option>
+              <option>Custom Field…</option>
+            </select>
+            <select style="width:100px">
+              <option>equals</option>
+              <option>contains</option>
+              <option>starts with</option>
+              <option>is not</option>
+            </select>
+            <input class="input-inline input-wide" type="text" value="Engineering" placeholder="value…">
+            <button class="remove-btn" title="Remove condition">×</button>
+          </div>
+
+          <div class="add-condition-row" style="margin-top:10px">
+            <button class="add-condition-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Content Completion
+            </button>
+            <button class="add-condition-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Event Attendance
+            </button>
+            <button class="add-condition-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Score Above / Below
+            </button>
+            <button class="add-condition-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              User Attribute
+            </button>
+          </div>
+        </div>
+
+        <div class="divider-or">
+          <div class="divider-or-line"></div>
+          <span class="divider-or-text">Then (action)</span>
+          <div class="divider-or-line"></div>
+        </div>
+
+        <div class="then-block">
+          <span class="then-label">Assign</span>
+          <select style="width:210px">
+            <option>Advanced Safety Certification</option>
+            <option>Leadership Development Path</option>
+            <option>Technical Onboarding</option>
+          </select>
+          <span class="condition-label">to</span>
+          <select style="width:170px">
+            <option>User who triggered</option>
+            <option>User's manager</option>
+            <option>Entire group</option>
+          </select>
+          <span class="condition-label">due in</span>
+          <input class="input-inline" style="width:56px" type="number" value="7" min="1">
+          <select style="width:90px">
+            <option>days</option>
+            <option>weeks</option>
+            <option>months</option>
+          </select>
+        </div>
+
+        <div class="then-block" style="border-color:#c4b89a; background:#fdfaf5;">
+          <span class="then-label">Notify</span>
+          <select style="width:170px">
+            <option>User's manager</option>
+            <option>User who triggered</option>
+            <option>Admin</option>
+          </select>
+          <span class="condition-label">via</span>
+          <select style="width:100px">
+            <option>Email</option>
+            <option>In-app</option>
+            <option>Both</option>
+          </select>
+          <button class="remove-btn" style="margin-left:auto">×</button>
+        </div>
+
+        <button class="add-condition-btn" style="margin-top:4px">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add another action
+        </button>
+
+        <div class="restart-row" style="margin-top:16px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7a5a0a" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <label>People who have already started any of this content</label>
+          <select style="width:150px; font-size:12.5px; height:28px; padding: 3px 26px 3px 8px;">
+            <option>will be restarted</option>
+            <option>will keep progress</option>
+            <option>will be skipped</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="trigger-footer">
+        <button class="btn-cancel" id="cancelTriggerBtn">Cancel</button>
+        <button class="btn-create">Create Trigger</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // Logic toggle buttons
+  document.querySelectorAll('.logic-toggle').forEach(toggle => {
+    toggle.querySelectorAll('.logic-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggle.querySelectorAll('.logic-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  });
+
+  // Remove condition rows
+  document.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const row = e.target.closest('.condition-row, .then-block');
+      if (row) row.style.opacity = '0.3';
+    });
+  });
+
+  // Existing trigger flash
+  document.querySelectorAll('.existing-trigger').forEach(t => {
+    t.addEventListener('click', () => {
+      t.style.borderColor = 'var(--border-focus)';
+      setTimeout(() => t.style.borderColor = '', 600);
+    });
+  });
+
+  // New Trigger button
+  document.getElementById('newTriggerBtn').addEventListener('click', () => {
+    const section = document.getElementById('newTriggerSection');
+    section.style.display = 'block';
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Cancel button
+  document.getElementById('cancelTriggerBtn').addEventListener('click', () => {
+    document.getElementById('newTriggerSection').style.display = 'none';
+  });
+
+  // ── FILTER LOGIC ──
+  const filterIds = ['filterGroup', 'filterStatus', 'filterContent', 'filterEvent', 'filterType', 'filterAction'];
+  const filterLabels = {
+    filterGroup: 'Group',
+    filterStatus: 'Status',
+    filterContent: 'Content',
+    filterEvent: 'ILT Event',
+    filterType: 'Type',
+    filterAction: 'Action',
+  };
+  const chipClasses = {
+    filterGroup: '',
+    filterStatus: 'chip-blue',
+    filterContent: 'chip-yellow',
+    filterEvent: 'chip-blue',
+    filterType: '',
+    filterAction: 'chip-purple',
+  };
+
+  function buildChips() {
+    const container = document.getElementById('activeFilters');
+    container.innerHTML = '';
+
+    const dateFrom = document.getElementById('filterDateFrom').value;
+    const dateTo = document.getElementById('filterDateTo').value;
+
+    let hasAny = false;
+
+    filterIds.forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel && sel.value) {
+        hasAny = true;
+        const chip = document.createElement('div');
+        chip.className = 'filter-chip ' + (chipClasses[id] || '');
+        chip.innerHTML = `<span>${filterLabels[id]}: <strong>${sel.value}</strong></span>
+          <button class="filter-chip-remove" data-filter="${id}">×</button>`;
+        container.appendChild(chip);
+      }
+    });
+
+    if (dateFrom || dateTo) {
+      hasAny = true;
+      const chip = document.createElement('div');
+      chip.className = 'filter-chip chip-yellow';
+      const label = dateFrom && dateTo ? `${dateFrom} → ${dateTo}` : dateFrom ? `From ${dateFrom}` : `Until ${dateTo}`;
+      chip.innerHTML = `<span>Date: <strong>${label}</strong></span>
+        <button class="filter-chip-remove" data-filter="date">×</button>`;
+      container.appendChild(chip);
+    }
+
+    container.style.display = hasAny ? 'flex' : 'none';
+
+    // update results count (mock)
+    const total = hasAny ? 1 : 2;
+    document.getElementById('resultsMeta').innerHTML =
+      `Showing <strong>${total} trigger${total !== 1 ? 's' : ''}</strong>${hasAny ? ' matching filters' : ''}`;
+
+    // chip remove handlers
+    container.querySelectorAll('.filter-chip-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        if (f === 'date') {
+          document.getElementById('filterDateFrom').value = '';
+          document.getElementById('filterDateTo').value = '';
+        } else {
+          document.getElementById(f).value = '';
+        }
+        buildChips();
+      });
+    });
+  }
+
+  document.getElementById('applyFiltersBtn').addEventListener('click', buildChips);
+
+  document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+    filterIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('filterDateFrom').value = '';
+    document.getElementById('filterDateTo').value = '';
+    buildChips();
+  });
+</script>
+</body>
+</html>
